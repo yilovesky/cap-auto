@@ -1,0 +1,14 @@
+[Unit]
+Description=cap-auto web control panel
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/cap-auto
+ExecStart=/opt/cap-auto/cap-auto-linux-amd64
+Restart=always
+RestartSec=3
+Environment=PORT=8800
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,35 @@
+name: release-build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build Linux amd64 binary
+        run: |
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o dist/cap-auto-linux-amd64 ./cmd/cap-auto
+          tar -C dist -czf dist/cap-auto-linux-amd64.tar.gz cap-auto-linux-amd64
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cap-auto-linux-amd64
+          path: |
+            dist/cap-auto-linux-amd64
+            dist/cap-auto-linux-amd64.tar.gz
